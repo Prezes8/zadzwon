@@ -5,24 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Zadzwoń</title>
+<script>
+  // Strona pośrednia dla numerów w powiadomieniu Teams: zadzwon.html?n=+48123456789
+  // Przekierowanie od razu, zanim strona się wyświetli – Teams nie pozwala na bezpośredni link "tel:".
+  var n = (new URLSearchParams(location.search).get('n') || '').replace(/[^\d+]/g, '');
+  if (n) { location.replace('tel:' + n); }
+</script>
 <style>
   :root { color-scheme: light dark; }
   body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-         font-family: "Segoe UI", system-ui, sans-serif; background: #fff; color: #10069F; }
-  @media (prefers-color-scheme: dark) { body { background: #1f1f1f; color: #fff; } }
-  a { display: inline-block; padding: 18px 32px; border-radius: 12px; background: #10069F; color: #fff;
+         font-family: "Segoe UI", system-ui, sans-serif; background: #fff; }
+  @media (prefers-color-scheme: dark) { body { background: #000; } }
+  a { display: none; padding: 18px 32px; border-radius: 12px; background: #10069F; color: #fff;
       font-size: 22px; font-weight: 600; text-decoration: none; }
-  p { text-align: center; font-size: 18px; }
 </style>
 </head>
 <body>
-<p id="tresc">Brak numeru telefonu.</p>
+<a id="zadzwon"></a>
 <script>
-  // Strona pośrednia dla przycisku "Zadzwoń" w powiadomieniu Teams: zadzwon.html?n=+48123456789
-  var n = (new URLSearchParams(location.search).get('n') || '').replace(/[^\d+]/g, '');
+  // przycisk awaryjny – tylko gdyby telefon nie otworzył połączenia sam
   if (n) {
-    document.getElementById('tresc').innerHTML = '<a href="tel:' + n + '">📞 Zadzwoń ' + n + '</a>';
-    location.href = 'tel:' + n;   // telefon od razu proponuje połączenie; przycisk zostaje, gdyby przekierowanie nie zadziałało
+    var a = document.getElementById('zadzwon');
+    a.href = 'tel:' + n;
+    a.textContent = '📞 Zadzwoń ' + n;
+    setTimeout(function () { a.style.display = 'inline-block'; }, 1200);
   }
 </script>
 </body>
